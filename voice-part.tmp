@@ -1,0 +1,21 @@
+function thaiVoices(){
+ return (synth?.getVoices()||[]).filter(v=>/^th(?:[-_]|$)/i.test(v.lang))
+}
+const picker=make('select',bar,'','thaiPicker')
+picker.setAttribute('aria-label','เลือกเสียงพากย์ภาษาไทย')
+function refreshThai(){
+ const voices=thaiVoices()
+ let saved=picker.value
+ try{saved=localStorage.smkVoice||saved}catch{}
+ picker.replaceChildren()
+ voices.forEach(v=>{
+ const label=/เปรมวดี|Premwadee/i.test(v.name)?'เปรมวดี':/นิวัฒน์|Niwat/i.test(v.name)?'นิวัฒน์':v.name
+ picker.add(new Option(label,v.voiceURI))
+ })
+ if(voices.some(v=>v.voiceURI===saved))picker.value=saved
+ picker.hidden=voices.length<2
+}
+function thaiVoice(){
+ const voices=thaiVoices()
+ return voices.find(v=>v.voiceURI===picker.value)||voices[0]
+}
